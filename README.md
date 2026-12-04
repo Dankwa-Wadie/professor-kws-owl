@@ -2,6 +2,22 @@
 
 Source files for the Lecture with KWS demo video and the "Build this owl from scratch" tutorial series (Blender + GIMP).
 
+## Previews
+
+**Teaser (16:9)** for the full 32-minute, 8-part tutorial
+
+![Teaser](docs/gifs/teaser.gif)
+
+| Shorts (9:16) | Instagram / Facebook (4:5) |
+|---|---|
+| <img src="docs/gifs/teaser_shorts.gif" width="270"> | <img src="docs/gifs/teaser_4x5.gif" width="360"> |
+
+**Ending scene**
+
+![Ending](docs/gifs/ending.gif)
+
+## Contents
+
 | Folder | What's in it |
 |---|---|
 | `owl3d/owl_*.blend` | The original shot files: `owl_kws` (model), `owl_swoop`, `owl_close`, `owl_cut` |
