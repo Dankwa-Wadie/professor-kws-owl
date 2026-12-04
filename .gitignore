@@ -9,7 +9,7 @@ owl3d/out/*
 owl3d/out/tutorial/*
 !owl3d/out/tutorial/series/
 owl3d/out/tutorial/series/*
-!owl3d/out/tutorial/series/professor_kws_thumbnail.png
+!owl3d/out/tutorial/series/*thumbnail.png
 # render comparisons and test stills
 owl3d/r[0-9]*.png
 brag-output/*.mp4
