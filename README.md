@@ -34,3 +34,4 @@ Rendered videos (`owl3d/out/`) are not in git; they're too large. Re-render the 
 
 - **Code** (scripts, `.py`, `.sh`, `.js`, `.html`): MIT. See [LICENSE](LICENSE).
 - **Owl art, brand and media** (images, `.blend` files, audio, video, GIFs): all rights reserved. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md). You're welcome to follow the tutorial with the practice files, but please don't reuse Professor KWS in your own projects.
+- **Third-party:** `owl3d/three.module.js` and `owl3d/three.core.js` are [three.js](https://github.com/mrdoob/three.js), Copyright © 2010-2026 three.js authors, MIT licence. They are not covered by this repository's copyright.

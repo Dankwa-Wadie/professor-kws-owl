@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Dankwa-Wadie. All rights reserved.
 
-The MIT licence in [LICENSE](LICENSE) covers the **source code** in this repository only: `.py`, `.sh`, `.js`, `.mjs` and `.html` files, and the `.json` data the scripts read.
+The MIT licence in [LICENSE](LICENSE) covers the **source code** in this repository only: `.py`, `.sh`, `.js`, `.mjs` and `.html` files, and the `.json` data the scripts read. The bundled three.js library (`owl3d/three.module.js`, `owl3d/three.core.js`) is © three.js authors under its own MIT licence.
 
 It does **not** cover the Professor KWS character, the Lecture with KWS brand, or any of the art and media files. These are reserved:
 
