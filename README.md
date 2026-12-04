@@ -29,3 +29,7 @@ Source files for the Lecture with KWS demo video and the "Build this owl from sc
 | `assets/` | Lecture notes PDF, app screenshots, demo voice-over |
 
 Rendered videos (`owl3d/out/`) are not in git; they're too large. Re-render the shots with `blender -b <file>.blend -a`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
