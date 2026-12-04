@@ -1,0 +1,18 @@
+[
+ "Welcome to part six: the swoop, the opening shot of the video. The owl flies in with its wings spread open, lands, and the pencil appears with a sparkle. We start from the rigged owl from part five.",
+ "Each shot is its own copy of the owl file. Save it as part six swoop. In the Scripting workspace, clear the keys from the last shot and set the length to two hundred forty eight frames.",
+ "Back in Layout. The folded wing cards don't look like flying, so we add painted wings spread wide open.",
+ "Import fly L as a card, with the same material as the others. Parent it to the left shoulder empty, so it flaps with the same rig.",
+ "And fly R on the right shoulder.",
+ "The pencil should only appear after landing. Duplicate the right wing card and swap its image for a version of the wing with no pencil.",
+ "Now the sparkle: a small card next to the pencil, with a Track To constraint to the camera, so it always faces us. Parent it to the root.",
+ "In the Scripting workspace, the flight: the root swoops in from the side on a curve, lands at frame thirty eight with a squash, and settles into small hops.",
+ "The wings flap fast in flight, then the left one waves. The right shoulder also moves, to tuck the wing in after landing.",
+ "The card swap. Hide is an on-off value, so each card snaps on or off. The open wings show until frame forty two, then the folded wings take over, first without the pencil. At frame sixty two, the wing with the pencil replaces it.",
+ "The sparkle pops from nothing at frame sixty eight, grows past full size, and shrinks away by seventy eight.",
+ "And blinks and lip sync for this shot, the same way as in part five.",
+ "Look through the camera and play.",
+ "Watch the landing again: the wings fold, and the pencil appears with the sparkle.",
+ "Save with command S.",
+ "In the last part, we make the close-up shot with the camera move and the logo, set up the render, and render the frames."
+]

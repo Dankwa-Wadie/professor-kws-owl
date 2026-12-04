@@ -1,0 +1,18 @@
+[
+ "This part is the cut shot: one set of notes, five ways. Five note pages fly out of a stack and turn into the app's screens: live lecture, whiteboard, chat, quiz and flashcards. There's no owl in it, so it gets its own Blender file. Start a new file.",
+ "Delete the default cube, and save the file as cut part eight.",
+ "Set it up like the owl shots: nineteen twenty by ten eighty, thirty frames per second, one hundred twenty frames, PNG with alpha, a transparent film and the Standard view transform. Then the front view.",
+ "Add a new camera for this shot, called CUT cam, straight in front, nearly nine metres back, with a fifty millimetre lens. Make it the active camera with control numpad zero.",
+ "Each card is an empty holding three planes. Add the first empty, CARD zero.",
+ "The first plane is the note page: page one, imported as an image plane. For screenshots, use a plain Emission material, with no toon shading, so the image stays sharp. Parent it to the card.",
+ "The second plane is the app screen, the live lecture screenshot, just in front of the page. Import it facing the other way, plus Y, because the card turns around in flight, and the app is the side we see at the end.",
+ "The third is the orange rim: a plain plane, slightly bigger than the screen, with an orange Emission colour, sitting between them, so it shows as a border around the screen.",
+ "The other four cards are the same: page two with the whiteboard, page three with the chat, page four with the quiz, and page one again with the flashcards.",
+ "In the Scripting workspace, the motion. All five cards start stacked, slightly offset, like a pile of notes. From frame thirty six they fly out one after another, each turning around to face the camera, and land in a grid.",
+ "The swap: each card switches from its note page to the app screen and rim, staggered at frames forty six, fifty five, sixty two, sixty seven and seventy five.",
+ "And a slow camera move: it pulls back as the cards spread out, then eases in.",
+ "Look through the camera and play.",
+ "Once more: the stack, the cards flying out, and the pages becoming the app.",
+ "Save with command S.",
+ "Render it from the command line like the others. That's every shot of the demo video. Thanks for watching."
+]

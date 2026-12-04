@@ -1,0 +1,15 @@
+[
+ "Welcome to part four. Today we add the layers that bring the face to life: the irises, the eyelids and the open mouth, plus the arms of the glasses and the pencil. Open the file from part three.",
+ "Save it as part four, go to the front view, and frame the face.",
+ "The irises are their own cards, so they can move later. Import iris L with Images as Planes, same as the other cards: the image colour into Emission, the alpha mixed with Transparent. Place it over the left eye, just in front of the face card, so it never flickers through. Then the right iris the same way.",
+ "The open mouth is another card. Import it and place it over the beak. It stays hidden for now. In the animation part, we show it for each spoken word, which is our lip sync.",
+ "The eyelids use one painted lid image for both eyes. Import it twice, and put each lid's origin on its top edge, so it closes from the top down.",
+ "A lid rests at Z scale zero, so it's invisible. Scale Z to one and it covers the eye. That's a blink. Leave it at zero, not zero point zero one, or a thin line stays visible when the eye is open.",
+ "The painted face already has the glasses rims. For depth when the owl turns, add the arms in three D: thin twelve-sided cylinders running from the rims back to the head, two on each side. Join them and narrow them slightly on X.",
+ "Give them the toon material in near-black. Orbit, and you'll see them reach back to the head.",
+ "The pencil is five tiny meshes: a six-sided cylinder for the body, a cone for the sharpened wood, the lead, the metal ferrule and the pink eraser. Each gets a flat toon colour.",
+ "In this shot, the painted wing card already shows the pencil, so the three D pencil stays hidden in the viewport and the render, just like in the original file.",
+ "Look through the camera with numpad zero. The face now has separate irises, lids and a mouth, ready to animate.",
+ "Save with command S.",
+ "In the next part, we build the rig of empties and animate the wave, the blinks and the lip sync."
+]

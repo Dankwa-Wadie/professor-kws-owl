@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#211d1a;overflow:hidden}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:linear-gradient(180deg,#2a2521 0%,#1f1b18 100%);
+    font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;color:#fff}
+  .layer{position:absolute;inset:0}
+  #glow{background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(247,136,47,.30),rgba(247,136,47,0) 72%)}
+  #seq{position:absolute;left:0;top:0;width:1920px;height:1080px}
+  .shot{position:absolute;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07);overflow:hidden;transform-origin:50% 50%}
+  .shot img{display:block;width:100%;height:100%;filter:brightness(1.22) contrast(1.04)}
+  .title{position:absolute;left:0;right:0;text-align:center;font-weight:800;letter-spacing:-.02em}
+  .o{color:#F7882F}
+  #sub{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);max-width:1500px;text-align:center;
+    font-size:40px;font-weight:650;line-height:1.25;padding:14px 30px;border-radius:16px;background:rgba(17,17,17,.78);
+    backdrop-filter:blur(6px);white-space:nowrap}
+  #sub .w{opacity:.55}#sub .w.on{opacity:1}#sub .w.now{color:#F7882F;opacity:1}
+  .label{position:absolute;transform:translate(-50%,-50%);background:#F7882F;color:#111;font-weight:800;font-size:30px;
+    padding:10px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:nowrap}
+  .card{position:absolute;width:330px;height:420px;border-radius:26px;background:#1c1c1c;border:2px solid #333;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .card .p{font-size:84px;font-weight:850;letter-spacing:-.03em}
+  .card .c{font-size:28px;color:#bbb;font-weight:600}
+  .card.hot{border-color:#F7882F;background:linear-gradient(180deg,#2a1d12,#1c1c1c)}
+  #drop{position:absolute;left:560px;top:250px;width:800px;height:460px;border:4px dashed #555;border-radius:28px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#161616}
+  #pdf{position:absolute;width:170px;height:220px;border-radius:14px;background:#fff;color:#111;box-shadow:0 20px 50px rgba(0,0,0,.6);
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px;box-sizing:border-box;font-weight:800}
+  #pdf .tag{background:#e5483b;color:#fff;border-radius:8px;padding:6px 14px;font-size:26px;margin-bottom:10px}
+  #bar{width:520px;height:14px;border-radius:9px;background:#2a2a2a;overflow:hidden}
+  #bar i{display:block;height:100%;background:#F7882F}
+  #eq{position:absolute;font-family:"Chalkboard SE","Marker Felt",cursive;color:#F7882F;font-size:44px;white-space:nowrap}
+  #ring{position:absolute;border:5px solid #F7882F;border-radius:50%;transform:translate(-50%,-50%)}
+  #lock{position:absolute;inset:0}
+  #lockimg{position:absolute;overflow:hidden}
+  #lockimg img{width:100%;height:100%;display:block}
+  #word{position:absolute;left:620px;top:340px}
+  .qr{position:absolute;background:#fff;border-radius:22px;padding:18px;box-shadow:0 0 60px rgba(247,136,47,.35)}.qr img{display:block;width:100%;height:100%}
+  .qrl{position:absolute;text-align:center;font-weight:750;color:#fff}
+  #view{position:relative;overflow:hidden;font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;color:#fff}
+  #hud{position:absolute;inset:0;pointer-events:none}
+  .fv #stage{position:absolute;left:0;top:0;transform-origin:0 0;background:transparent;overflow:visible}
+  .fv #glow{display:none}
+  .fv #view{background:radial-gradient(ellipse 80% 45% at 50% 46%,rgba(247,136,47,.30),rgba(247,136,47,0) 72%),linear-gradient(180deg,#2a2521 0%,#1f1b18 100%)}
+  .fv #sub{position:absolute;left:50%;transform:translateX(-50%);white-space:normal;width:max-content;max-width:940px;font-size:46px}
+  .ht{position:absolute;left:60px;right:60px;text-align:center;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+</style></head>
+<body><div id="view"><div id="stage">
+  <div class="layer" id="glow"></div>
+  <div class="layer" id="ui"></div>
+  <img id="seq">
+  <div class="layer" id="over"></div>
+  <div id="sub"></div>
+</div><div id="hudx" style="position:absolute;inset:0;pointer-events:none"></div><div id="hud"></div></div>
+<script>
+const FPS=30;
+const FMT=new URLSearchParams(location.search).get('f')||'l';
+const VW=FMT==='l'?1920:1080, VH=FMT==='v'?1920:FMT==='p'?1350:1080, VERT=FMT!=='l';
+// per-scene framing for the tall formats: focus point in the 16:9 stage and scale [v, p]
+const VIEW={swoop:[960,470,1.3,0.95],upload:[960,430,0.72,0.72],cut:[960,540,0.56,0.56],styles:[960,540,0.56,0.56],
+  live:[640,430,1.0,1.0],chat:[960,430,0.72,0.72],study:[960,430,0.74,0.74],price:[960,460,0.74,0.74],close:[960,545,1.3,1.15],lock:[960,540,1.3,1.15]};
+const CY=FMT==='v'?0.46:0.5;
+// scene clock (seconds) — VO offsets match the audio mix in render.mjs
+const S=[
+ {id:'swoop',a:0,b:8.267,vo:'s1',voAt:2.433},
+ {id:'upload',a:8.267,b:14.267,vo:'s2',voAt:8.567},
+ {id:'cut',a:14.267,b:18.267,vo:'s3',voAt:14.267},
+];
+// five styles: zoom in 0.7s → app view while st{i} plays → zoom out → 0.3s hold. Keep in sync with work/mix.py
+{let a=18.267; [7.4,6.95,6.3,6.95,5.725].forEach((d,i)=>{S.push({id:'st',i,a,b:a+d+2.0,vo:'st'+(i+1),voAt:a+0.6,vd:d}); a+=d+2.0;});
+ S.push({id:'price',a,b:a+7,vo:'s7',voAt:a+0.3}); a+=7;
+ S.push({id:'close',a,b:a+9,vo:'s8',voAt:a}); a+=9;
+ S.push({id:'lock',a,b:a+5.5}); window.DUR=Math.round((a+5.5)*1000)/1000;}
+const C='../../assets/captures/';
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+const io=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
+const lerp=(a,b,k)=>a+(b-a)*k;
+let WORDS={};
+async function loadWords(){for(const s of S) if(s.vo) WORDS[s.vo]=await (await fetch(`../../assets/vo/${s.vo}.json`)).json();}
+function img(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src;});}
+const cache={};
+async function pre(list){await Promise.all(list.map(async s=>cache[s]=await img(s)));}
+const hud=document.getElementById('hud');
+const ui=document.getElementById('ui'),over=document.getElementById('over'),seq=document.getElementById('seq'),sub=document.getElementById('sub');
+
+function shot(src,x,y,w,h,extra=''){return `<div class="shot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}"><img src="${src}"></div>`;}
+// screenshot placed 1291x806 → fit box; returns html + mapping fn
+function screen(src,k,scale=1,ox=0.5,oy=0.5,op=1){
+  const W=1480,H=W*806/1291,x=(1920-W)/2,y=60;
+  return {html:shot(src,x,y,W,H,`opacity:${op};transform:scale(${scale});transform-origin:${ox*100}% ${oy*100}%`),
+          map:(px,py)=>{const sx=x+px/1291*W, sy=y+py/806*H; const cx=x+ox*W, cy=y+oy*H; return [cx+(sx-cx)*scale, cy+(sy-cy)*scale];}, W,H,x,y};
+}
+function subtitles(t){
+  const s=S.find(s=>s.vo&&t>=s.a&&t<s.b); if(!s||s.id==='cut'||s.id==='swoop'&&t<s.voAt){sub.style.opacity=0;return;}
+  const w=WORDS[s.vo], lt=t-s.voAt; if(!w||lt<-0.1||lt>w[w.length-1][2]+0.6){sub.style.opacity=0;return;}
+  // phrases: break at punctuation or every 7 words
+  // join spelled letters (P D F, K W S) into one word, then break phrases at pauses or ~7 words
+  const m=[];for(const x of w){const pr=m[m.length-1];if(pr&&/^[A-Z]\.?$/.test(x[0])&&/^[A-Z]+$/.test(pr[0].replace('.',''))&&pr[0].length<4&&!/\.$/.test(pr[0])){pr[0]=pr[0]+x[0];pr[2]=x[2];}else m.push([...x]);}
+  const ph=[];let cur=[];m.forEach((x,i)=>{cur.push(x);const nx=m[i+1];if(!nx||nx[1]-x[2]>0.09||/[.,?!]$/.test(x[0])||cur.length>=7){ph.push(cur);cur=[];}});
+  let p=ph.find(p=>lt<p[p.length-1][2]+0.25)||ph[ph.length-1];
+  sub.style.opacity=1;
+  sub.innerHTML=p.map(x=>`<span class="w ${lt>=x[1]?'on':''} ${lt>=x[1]&&lt<x[2]?'now':''}">${x[0].replace(/^K$/,'K').replace(/^S\.$/,'S.')}</span>`).join(' ');
+}
+async function setSeq(dir,frame,n,op=1){
+  const f=Math.max(1,Math.min(n,frame)); const src=`../../owl3d/out/blender/${dir}/f${String(f).padStart(4,'0')}.png`;
+  seq.style.opacity=op; if(seq.getAttribute('src')!==src){await new Promise(r=>{seq.onload=r;seq.onerror=r;seq.src=src;});}
+}
+
+let zoomT=''; const ST={ze:0};
+window.render=async function(t){
+  const s=S.find(s=>t>=s.a&&t<s.b)||S[S.length-1]; const lt=t-s.a, D=s.b-s.a;
+  const fin=ease(io(lt,0,0.35)), fout=1-ease(io(lt,D-0.3,D));
+  let U='',O='',H=''; seq.style.opacity=0; zoomT=''; ST.ze=0; over.style.opacity=1; seq.style.clipPath='';
+  if(s.id==='swoop'){
+    await setSeq('swoop',Math.floor(lt*FPS)+1,248, 1-ease(io(lt,D-0.3,D)));
+    const a=ease(io(lt,2.5,3.0))*(1-ease(io(lt,5.6,5.9)));
+    if(!VERT) O+=`<div class="title" style="top:${90-20*(1-a)}px;font-size:96px;opacity:${a}">Exams in <span class="o">two weeks?</span></div>`;
+    else H+=`<div class="ht" style="top:${(FMT==='v'?170:40)-20*(1-a)}px;font-size:${FMT==='v'?104:78}px;opacity:${a}">Exams in<br><span class="o">two weeks?</span></div>`;
+  }
+  if(s.id==='upload'){
+    const drag=ease(io(lt,0.2,1.3)), read=io(lt,1.5,3.3), done=ease(io(lt,3.4,3.9));
+    const px=lerp(150,875,drag), py=lerp(700,370,drag), rot=lerp(-14,0,drag);
+    U+=`<div style="opacity:${fin*(1-done)}"><div id="drop" style="border-color:${drag>0.95?'#F7882F':'#555'}">
+      <div style="font-size:44px;font-weight:800">${read>0?'Professor KWS is reading…':'Drop your lecture notes'}</div>
+      <div style="font-size:28px;color:#999">${read>0?'Page '+Math.min(4,1+Math.floor(read*4))+' of 4':'PDF · Word · Slides'}</div>
+      ${read>0?`<div id="bar"><i style="width:${read*100}%"></i></div>`:''}</div>
+      <div id="pdf" style="left:${px}px;top:${py}px;transform:rotate(${rot}deg) scale(${read>0?0.0001:1});opacity:${read>0?0:1}"><div class="tag">PDF</div><div style="font-size:20px">BIOL101_Week3</div></div></div>`;
+    if(done>0){const sc=screen(C+'01_notes_ready.jpg',0,lerp(1.06,1.0,done)*(1+0.03*io(lt,3.9,D)),0.5,0.45,done*fout);U+=sc.html;}
+  }
+  if(s.id==='cut'){
+    await setSeq('cut',Math.floor(lt*FPS)+1,120,1);
+    const L=[['Live lecture',316,468,1.4],['Whiteboard',960,446,1.7],['Chat',1604,418,1.93],['Quiz',636,1020,2.1],['Flashcards',1283,1033,2.37]];
+    for(const [txt,x,y,at] of L){const k=ease(io(lt,at+0.15,at+0.45));
+      O+=`<div class="label" style="left:${x}px;top:${y-8}px;opacity:${k};transform:translate(-50%,-50%) scale(${0.7+0.3*k})">${txt}</div>`;}
+  }
+  if(s.id==='st'){
+    const R=[[37,48,595,468],[660,64,1260,446],[1305,116,1904,418],[337,623,936,1020],[994,614,1573,1033]];
+    const N=['Live lecture','Whiteboard','Chat','Quiz','Flashcards'];
+    const i=s.i, [x0,y0,x1,y1]=R[i], cx=(x0+x1)/2, cy=(y0+y1)/2;
+    const ze=ease(io(lt,0,0.7))*(1-ease(io(lt,D-1.0,D-0.3)));       // zoom amount
+    const cf=ease(io(lt,0.5,0.85))*(1-ease(io(lt,D-1.25,D-0.95)));  // card → app view
+    const zt=1480/(x1-x0), z=lerp(1,zt,ze), tx=lerp(cx,960,ze)-cx*z, ty=lerp(cy,522,ze)-cy*z;
+    zoomT=`translate(${tx}px,${ty}px) scale(${z})`; ST.ze=ze;
+    await setSeq('cut',120,120,(1-cf)*(i===4?1-ease(io(lt,D-0.3,D)):1));
+    over.style.opacity=1-cf;
+    R.forEach(([a0,b0,a1,b1],j)=>{ if(j!==i) O+=`<div style="position:absolute;left:${a0}px;top:${b0}px;width:${a1-a0}px;height:${b1-b0}px;background:rgba(30,26,23,.7);border-radius:6px;opacity:${ze}"></div>`;
+      else O+=`<div style="position:absolute;left:${a0-6}px;top:${b0-6}px;width:${a1-a0+12}px;height:${b1-b0+12}px;border:5px solid #F7882F;border-radius:10px;box-shadow:0 0 40px rgba(247,136,47,.7);opacity:${Math.min(1,ze*3)}"></div>`;
+      O+=`<div class="label" style="left:${(a0+a1)/2}px;top:${b1-8}px">${N[j]}</div>`;});
+    const u=lt-0.6, V=s.vd; let sc;
+    if(i===0){ const k2=ease(io(u,V*0.45,V*0.45+0.4));
+      sc=screen(C+'14_live_plan.jpg',0,1+0.04*io(u,0,V),0.3,0.4,cf*(1-k2)); U+=sc.html;
+      if(k2>0){sc=screen(C+'15_live_intro.jpg',0,1+0.04*io(u,V*0.45,V+1),0.5,0.45,cf*k2); U+=sc.html;}}
+    if(i===1){ const zz=1+0.05*io(u,0,V+1); sc=screen(C+'16_live_speaking_whiteboard.jpg',0,zz,0.35,0.5,cf); U+=sc.html;
+      const eq='C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ATP', n=Math.floor(eq.length*io(u,0.8,4.2));
+      const [ex,ey]=sc.map(80,430); U+=`<div id="eq" style="left:${ex}px;top:${ey}px;opacity:${cf};font-size:${40*zz}px">${eq.slice(0,n)}</div>`;}
+    if(i===2){ const zz=lerp(1,2.1,ease(io(u,1.4,2.6))*(1-ease(io(u,V-0.5,V+0.1))));
+      sc=screen(C+'03_chat_answer_p3.jpg',0,zz,335/1291,413/806,cf); U+=sc.html;
+      const [rx,ry]=sc.map(335,413), k=ease(io(u,2.6,3.0))*(1-ease(io(u,V-0.6,V-0.4)));
+      if(k>0) U+=`<div id="ring" style="left:${rx}px;top:${ry}px;width:150px;height:70px;border-radius:40px;opacity:${k*cf}"></div>`;}
+    if(i===3){ const k2=ease(io(u,2.8,3.1));
+      U+=screen(C+'05_quiz_question.jpg',0,1,0.5,0.5,cf*(1-k2)).html; if(k2>0) U+=screen(C+'06_quiz_correct.jpg',0,1,0.5,0.5,cf*k2).html;}
+    if(i===4){ const W=1480,H=W*806/1291, f1=io(u,2.0,2.3), f2=io(u,2.3,2.6);
+      if(u<2.3) U+=`<div class="shot" style="left:220px;top:60px;width:${W}px;height:${H}px;opacity:${cf};transform:perspective(1800px) rotateY(${-90*ease(f1)}deg)"><img src="${C}09_flashcard_front.jpg"></div>`;
+      else U+=`<div class="shot" style="left:220px;top:60px;width:${W}px;height:${H}px;opacity:${cf};transform:perspective(1800px) rotateY(${90*(1-ease(f2))}deg)"><img src="${C}10_flashcard_back.jpg"></div>`;}
+    U+=`<div class="label" style="left:960px;top:62px;font-size:36px;opacity:${cf}"><span style="opacity:.55">${i+1}/5</span>&nbsp; ${N[i]}</div>`;
+  }
+  if(s.id==='price'){
+    const P=[['Free','3 uploads'],['GHS 18',''],['GHS 30',''],['GHS 100','']];
+    P.forEach(([p,c],i)=>{const k=ease(io(lt,0.3+0.25*i,0.8+0.25*i)); const hot=i==1&&lt>4.2;
+      const x=255+i*370, y=250+40*(1-k)-(hot?20*ease(io(lt,4.2,4.6)):0);
+      U+=`<div class="card ${hot?'hot':''}" style="left:${x}px;top:${y}px;opacity:${k*fout}"><div class="p">${p.replace('GHS ','<span style=\"font-size:40px;vertical-align:28px;color:#aaa\">GHS </span>')}</div>${c?`<div class="c">${c}</div>`:''}</div>`;});
+    const m=ease(io(lt,2.2,2.7));
+    if(!VERT){O+=`<div class="title" style="top:110px;font-size:56px;opacity:${fin*fout}">Start free. <span class="o">Upgrade for exams.</span></div>`;
+    O+=`<div class="title" style="top:720px;font-size:34px;color:#ccc;opacity:${m*fout}">Pay with Mobile Money or card</div>`;}
+    else{H+=`<div class="ht" style="top:${FMT==='v'?520:250}px;font-size:${FMT==='v'?76:62}px;opacity:${fin*fout}">Start free.<br><span class="o">Upgrade for exams.</span></div>`;
+    H+=`<div class="ht" style="top:${FMT==='v'?1150:930}px;font-size:40px;color:#ccc;font-weight:650;opacity:${m*fout}">Pay with Mobile Money or card</div>`;}
+  }
+  if(s.id==='close'){ const f=lt*FPS; await setSeq('close',Math.floor(f)+1,270,1);
+    const k=ease(io(f,178,214)); if(k>0){
+      const T=lerp(0,145,k),Rr=lerp(0,554,k),B=lerp(0,134,k),L=lerp(0,553,k),r=lerp(0,179,k);
+      seq.style.clipPath=`inset(${T}px ${Rr}px ${B}px ${L}px round ${r}px)`;
+      U+=`<div style="position:absolute;left:${L}px;top:${T}px;width:${1920-L-Rr}px;height:${1080-T-B}px;border-radius:${r}px;background:#2a2018;opacity:${k};box-shadow:0 0 ${140*k}px rgba(247,136,47,${.45*k}),0 0 0 2px rgba(247,136,47,${.35*k}) inset"></div>`;}}
+  if(s.id==='lock'&&VERT){
+    const k=ease(io(lt,0,0.9)), sc=VIEW.lock[FMT==='v'?2:3], cy=VH*CY;
+    const w0=813*sc, isz=FMT==='v'?360:210, it=FMT==='v'?240:70;
+    const w=lerp(w0,isz,k), x=lerp(540-w0/2,540-isz/2,k), y=lerp(cy-(545-145)*sc,it,k);
+    H+=`<div id="lockimg" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;border-radius:${0.22*w}px;background:#2a2018;box-shadow:0 0 120px rgba(247,136,47,.4)"><img src="../../owl3d/ref/kws-mark.png"></div>`;
+    const tk=ease(io(lt,0.6,1.2)), ty=it+isz+(FMT==='v'?70:40), qk=ease(io(lt,1.1,1.6)), qs=FMT==='v'?330:250, qy=FMT==='v'?1180:770;
+    H+=`<div class="qr" style="left:${540-qs/2-18}px;top:${qy}px;width:${qs}px;height:${qs}px;opacity:${qk};transform:scale(${0.85+0.15*qk})"><img src="qr.png"></div><div class="qrl" style="left:0;right:0;top:${qy+qs+66}px;font-size:${FMT==='v'?44:36}px;opacity:${qk}">Scan to <span class="o">start free</span></div>`;
+    H+=`<div class="ht" style="top:${ty+30*(1-tk)}px;opacity:${tk}"><div style="font-size:${FMT==='v'?100:76}px;font-weight:850">Lecture with <span class="o">KWS</span></div>
+      <div style="font-size:${FMT==='v'?42:36}px;color:#ccc;margin-top:${FMT==='v'?18:10}px;font-weight:600">Your notes. Your lecturer. Any time.</div>
+      <div style="font-size:${FMT==='v'?50:44}px;font-weight:750;color:#F7882F;margin-top:${FMT==='v'?34:20}px">lecturewithkws.site</div></div>`;
+  }
+  if(s.id==='lock'&&!VERT){
+    const k=ease(io(lt,0,0.9)); // logo rect from the last close frame → app icon
+    const x=lerp(553,170,k), y=lerp(145,330,k), w=lerp(813,380,k), h=lerp(801,380,k);
+    O+=`<div id="lockimg" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${0.22*w}px;background:#2a2018;box-shadow:0 0 120px rgba(247,136,47,.4)"><img src="../../owl3d/ref/kws-mark.png" style="transform:scale(${lerp(1.0,1.0,k)})"></div>`;
+    const tk=ease(io(lt,0.6,1.2));
+    O+=`<div id="word" style="opacity:${tk};transform:translateX(${30*(1-tk)}px)"><div style="font-size:96px;font-weight:850;letter-spacing:-.03em">Lecture with <span class="o">KWS</span></div>
+      <div style="font-size:44px;color:#ccc;margin-top:14px">Your notes. Your lecturer. Any time.</div>
+      <div style="font-size:48px;font-weight:750;color:#F7882F;margin-top:36px">lecturewithkws.site</div></div>`;
+    const qk=ease(io(lt,1.1,1.6));
+    O+=`<div class="qr" style="left:1530px;top:300px;width:240px;height:240px;opacity:${qk};transform:scale(${0.85+0.15*qk})"><img src="qr.png"></div>
+      <div class="qrl" style="left:1500px;width:320px;top:590px;font-size:34px;opacity:${qk}">Scan to <span class="o">start free</span></div>`;
+  }
+  seq.style.transform=over.style.transform=zoomT; seq.style.transformOrigin=over.style.transformOrigin='0 0';
+  ui.innerHTML=U; over.innerHTML=O; document.getElementById('hudx').innerHTML=H; subtitles(t);
+  if(VERT){let [fx,fy,sv,sp]=s.id==='st'?[960,lerp(540,522,ST.ze),lerp(.5625,.729,ST.ze),lerp(.5625,.729,ST.ze)]:VIEW[s.id]; const k=FMT==='v'?sv:sp;
+    document.getElementById('stage').style.transform=`translate(${540-fx*k}px,${VH*CY-fy*k}px) scale(${k})`;
+    sub.style.bottom=(FMT==='v'?250:60)+'px';}
+  await Promise.all([...document.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=r;i.onerror=r;})));
+};
+(async()=>{
+  const v=document.getElementById('view'); v.style.width=VW+'px'; v.style.height=VH+'px';
+  if(VERT){document.body.classList.add('fv'); hud.appendChild(document.getElementById('sub'));}
+  await document.fonts.ready;await loadWords();
+  await pre(['01_notes_ready','03_chat_answer_p3','05_quiz_question','06_quiz_correct','09_flashcard_front','10_flashcard_back','14_live_plan','15_live_intro','16_live_speaking_whiteboard'].map(f=>C+f+'.jpg'));
+  const q=new URLSearchParams(location.search); await window.render(+(q.get('t')||0)); window.ready=true;})();
+</script></body></html>

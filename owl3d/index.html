@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Professor KWS 3D</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block}
+#end{position:fixed;inset:0;pointer-events:none;font-family:"Helvetica Neue",Arial,sans-serif}
+#mark{position:absolute;left:50%;top:50%;transform-origin:center;opacity:0;overflow:hidden;background:transparent}
+#mark img{width:100%;height:100%;display:block}
+#flash{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#f7882f;opacity:0}
+#word{position:absolute;top:50%;opacity:0;color:#fff;white-space:nowrap}
+#word b{font-size:76px;letter-spacing:-1px}#word b span{color:#f7882f}
+#word div{font-size:30px;color:#b5b0a8;margin-top:6px}
+</style></head>
+<body><div id="end"><div id="flash"></div><div id="mark"><img src="ref/kws-mark.png"></div><div id="word"><b>Lecture with <span>KWS</span></b><div>lecturewithkws.site</div></div></div><script type="module">
+import * as THREE from './three.module.js';
+import { buildOwl } from './owl.js';
+
+// ?shot=hero|swoop|wave|explode  ?t=<still time>  (no t → live loop)
+const q = new URLSearchParams(location.search);
+const SHOT = q.get('shot') || 'hero';
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x111111);
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 80);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 1.2));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 4, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xff7a1a, 1.6); rim.position.set(-4, 2, -3); scene.add(rim);
+const glow = new THREE.Mesh(new THREE.CircleGeometry(0.7, 48), new THREE.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.12 }));
+glow.rotation.x = -Math.PI / 2; glow.position.y = 0.001; scene.add(glow);
+
+const owl = buildOwl(); scene.add(owl.root);
+
+// ---------- helpers
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeOut = (x) => 1 - (1 - clamp(x)) ** 3;
+const backOut = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+const lerp = (a, b, k) => a + (b - a) * k;
+function look(az, el, dist, target = [0, 1, 0]) {
+  const a = az * Math.PI / 180, e = el * Math.PI / 180;
+  cam.position.set(target[0] + Math.sin(a) * Math.cos(e) * dist, target[1] + Math.sin(e) * dist, target[2] + Math.cos(a) * Math.cos(e) * dist);
+  cam.lookAt(...target);
+}
+
+// ---------- canvas-textured cards for the explode shot
+function cardTex(draw, w = 512, h = 640) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const FONT = '"Helvetica Neue", Arial, sans-serif';
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function page(g, w, h, n) { // a PDF page of notes
+  g.fillStyle = '#fbfaf7'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#222'; g.font = `bold 34px ${FONT}`; g.fillText(n === 0 ? 'BIOL101 · Week 3' : `p. ${n + 1}`, 40, 70);
+  g.fillStyle = '#c9c4bb'; for (let i = 0; i < 14; i++) g.fillRect(40, 110 + i * 34, (i % 4 === 3 ? 260 : 420), 12);
+  if (n === 2) { g.fillStyle = '#f7882f'; g.font = `bold 22px ${FONT}`; g.fillText('Mitochondria make ATP', 40, 600); }
+}
+function mode(g, w, h, title, sub, icon) { // dark brand card
+  g.fillStyle = '#1c1c1c'; rr(g, 0, 0, w, h, 40); g.fill();
+  g.strokeStyle = '#f7882f'; g.lineWidth = 6; rr(g, 3, 3, w - 6, h - 6, 38); g.stroke();
+  g.fillStyle = '#3a2412'; rr(g, 40, 40, 120, 120, 30); g.fill();
+  g.fillStyle = '#f7882f'; g.font = `bold 72px ${FONT}`; g.textAlign = 'center'; g.fillText(icon, 100, 128);
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `bold 56px ${FONT}`;
+  title.split('\n').forEach((l, i) => g.fillText(l, 40, 260 + i * 64));
+  g.fillStyle = '#b5b0a8'; g.font = `32px ${FONT}`;
+  sub.split('\n').forEach((l, i) => g.fillText(l, 40, 430 + i * 44));
+}
+const MODES = [
+  ['Live\nlecture', 'Spoken, with a\nwhiteboard', '▶'],
+  ['Chat with\nyour notes', 'Cites the page\nit came from', '“'],
+  ['Quizzes', 'Marked, with\nfeedback', '?'],
+  ['Flashcards', 'Flip and\nrate yourself', '⇆'],
+  ['Assignment\nhelp', 'Step-by-step\nreferences', '✎'],
+];
+let explode = null;
+if (SHOT === 'explode') {
+  explode = new THREE.Group(); scene.add(explode);
+  const geo = new THREE.PlaneGeometry(0.8, 1.0);
+  const pages = [], cards = [];
+  for (let i = 0; i < 5; i++) {
+    const p = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: cardTex((g, w, h) => page(g, w, h, i)), side: THREE.DoubleSide, transparent: true, depthWrite: false }));
+    const c = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: cardTex((g, w, h) => mode(g, w, h, ...MODES[i])), side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false }));
+    explode.add(p); explode.add(c); pages.push(p); cards.push(c);
+  }
+  explode.userData = { pages, cards };
+}
+
+// ---------- shots: each sets owl + camera for time t; DUR in seconds
+const SHOTS = {
+  hero: { dur: 6, f(t) { look(+(q.get('az') ?? 18), +(q.get('el') ?? 3), +(q.get('dist') ?? 6.2), [0, +(q.get('ty') ?? 1), 0]); owl.pose(t); } },
+
+  // scene 1: owl swoops in from top-left, lands with a squash, then waves
+  swoop: { dur: 6, f(t) {
+    const k = easeOut(t / 1.6);                         // flight progress
+    const land = clamp((t - 1.6) / 0.35);
+    owl.root.position.set(lerp(-4.5, 0, k), lerp(3.2, 0, k) + Math.sin(k * Math.PI) * 0.6, lerp(-3, 0, k));
+    owl.root.rotation.set(0, lerp(0.9, 0, k), lerp(-0.35, 0, k));
+    const squash = t < 1.6 ? 0 : Math.sin(land * Math.PI) * (1 - land * 0.3);
+    owl.pose(t, { fly: t < 1.45 ? 1 : 1 - clamp((t - 1.45) / 0.3), flutter: t < 2 ? 1 : 0.35, wave: clamp((t - 2.2) / 0.4), squash });
+    glow.material.opacity = 0.12 * clamp((t - 1.3) / 0.5);
+    look(lerp(30, 14, ease(t / 6)), lerp(10, 3, ease(t / 3)), lerp(6.2, 4.4, ease(t / 6)), [0, 1.05, 0]);
+  } },
+
+  // scene 8: friendly goodbye wave, slow push-in
+  wave: { dur: 6, f(t) {
+    owl.pose(t, { wave: 1, flutter: 0.5 });
+    owl.root.rotation.y = 0.12 * Math.sin(t * 0.8);
+    look(lerp(-12, 10, ease(t / 6)), 4, lerp(6.4, 4.6, ease(t / 6)), [0, 1.15, 0]);
+  } },
+
+  // scene 3: owl beside a PDF that explodes into 5 study-mode cards
+  explode: { dur: 7, f(t) {
+    owl.root.position.set(-2.1, 0, 0.4); owl.root.rotation.y = 0.5; glow.position.set(-2.1, 0.001, 0.4);
+    owl.pose(t, { wave: 0, flutter: 0.4 });
+    const { pages, cards } = explode.userData;
+    const burst = ease((t - 1.2) / 1.0), flip = (i) => clamp((t - 2.4 - i * 0.18) / 0.5);
+    pages.forEach((p, i) => {
+      const c = cards[i];
+      const sx = 0.85, sy = 1.25 + i * 0.012, sz = -i * 0.02;                     // stacked PDF
+      const a = (i - 2) * 0.5;                                                   // fan arc
+      const ex = 0.85 + (i - 2) * 0.92, ey = 1.3 + 0.12 * Math.cos((i - 2) * 0.9), ez = 0.2 - Math.abs(i - 2) * 0.18;
+      const x = lerp(sx, ex, burst), y = lerp(sy, ey, burst) + Math.sin(burst * Math.PI) * 0.4, z = lerp(sz, ez, burst);
+      const wobble = Math.sin(burst * Math.PI) * (i - 2) * 0.6;
+      const f = ease(flip(i));                                                   // page → card flip around Y
+      for (const m of [p, c]) { m.position.set(x, y + 0.03 * Math.sin(t * 2 + i), z); m.rotation.set(0, -a * 0.5 * burst + wobble * 0.2, wobble * 0.15); m.scale.setScalar(lerp(1, 1.05, burst)); }
+      p.rotation.y += f * Math.PI; c.rotation.y += f * Math.PI - Math.PI;
+      p.material.opacity = 1 - clamp((f - 0.5) * 4); c.material.opacity = clamp((f - 0.5) * 4);
+      p.visible = p.material.opacity > 0.01; c.visible = c.material.opacity > 0.01; p.renderOrder = c.renderOrder = 10 - Math.abs(i - 2);
+    });
+    look(lerp(8, -6, ease(t / 7)), lerp(4, 6, ease(t / 7)), lerp(8.2, 7.4, ease(t / 7)), [-0.1, 1.15, 0]);
+  } },
+
+  // end: owl turns front, dolly-zooms to a flat logo framing, squashes flat, crossfades into the 2D mark,
+  // which shrinks into an app icon beside the wordmark
+  logo: { dur: 6, f(t) {
+    const k = ease(t / 1.7);
+    owl.pose(t, { wave: 1 - ease((t - 0.8) / 0.6), flutter: 0.3 });
+    owl.root.rotation.y = lerp(0.35, 0, k);
+    const flat = ease((t - 1.5) / 0.6);
+    owl.root.scale.set(1, 1, lerp(1, 0.03, flat));
+    glow.material.opacity = 0.12 * (1 - k);
+    // dolly zoom: lens narrows while the camera backs off, framing goes body → head
+    const fov = lerp(30, 8, k), visH = lerp(3.3, 1.9, k);
+    cam.fov = fov; cam.updateProjectionMatrix();
+    const dist = visH / 2 / Math.tan(fov * Math.PI / 360);
+    look(lerp(14, 0, k), lerp(3, 0, k), dist, [0, lerp(1.0, 1.42, k), 0]);
+    // 2D overlay
+    const fade = ease((t - 2.0) / 0.45), icon = ease((t - 2.8) / 0.9), wd = ease((t - 3.3) / 0.6);
+    const big = innerHeight * 1.02, small = 240, size = lerp(big, small, icon);
+    const mx = lerp(0, -innerWidth * 0.2, icon);
+    Object.assign(mark.style, { width: size + 'px', height: size + 'px', marginLeft: (-size / 2 + mx) + 'px', marginTop: (-size / 2 + lerp(innerHeight * 0.03, 0, icon)) + 'px',
+      opacity: fade, borderRadius: lerp(0, 56, icon) + 'px', background: icon > 0 ? `rgba(243,227,200,${icon})` : 'transparent' });
+    const fl = clamp((t - 1.95) / 0.5); flash.style.opacity = fl > 0 && fl < 1 ? 0.55 * Math.sin(fl * Math.PI) : 0;
+    flash.style.transform = `scale(${lerp(1, 180, fl)})`;
+    renderer.domElement.style.opacity = 1 - fade;
+    Object.assign(word.style, { opacity: wd, left: (innerWidth / 2 + mx + small / 2 + 40) + 'px', marginTop: (-60 + (1 - wd) * 20) + 'px' });
+  } },
+};
+const mark = document.getElementById('mark'), flash = document.getElementById('flash'), word = document.getElementById('word');
+const shot = SHOTS[SHOT];
+window.DUR = shot.dur;
+window.render = (t) => { shot.f(t); renderer.render(scene, cam); };
+const still = q.get('t');
+if (still !== null) { render(+still); window.ready = true; }
+else { window.ready = true; renderer.setAnimationLoop((ms) => render((ms / 1000) % shot.dur)); }
+</script></body></html>

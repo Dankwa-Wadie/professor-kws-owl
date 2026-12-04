@@ -1,0 +1,19 @@
+[
+ "Welcome to part one of building Professor K W S in Blender. We start from an empty file, and by the end of this part we'll have the scene set up, with reference drawings to model against.",
+ "Make a new file with File, New, General. This is Blender's default startup scene: a camera, a light and a cube.",
+ "We don't need the cube. Click it to select it, then press Delete.",
+ "Our owl is a flat cartoon, so colour management matters. In the Render properties, set the View Transform to Standard. The default, Ag X, would wash out the bright orange and cream.",
+ "In the Output properties, set the frame rate to thirty frames per second, and the resolution to nineteen twenty by ten eighty. The finished animations all run at thirty.",
+ "Save the file now, with File, Save As. Put it in a project folder, with a folder called ref beside it for your images. Saving first lets Blender store image paths relative to the file.",
+ "Now the reference. Our owl began as one front drawing. To model in three D, you also need to know what it looks like from the side and the back. If you only have a front drawing, you can ask an image-generation A I for different angles of the same character. Give it the drawing, and ask for a turnaround sheet.",
+ "Always check the new views against the original. A I can change proportions, colours, or the number of toes. Cut the views you need into separate images, like this back view.",
+ "Switch back to the three D viewport, and press numpad one for the front view. No numpad? Use the backtick pie menu, or click the axis gizmo.",
+ "Add the drawing with Add, Image, Reference. I place it a little behind the origin, sitting on the floor, so the owl's toes touch zero.",
+ "In the image's Object Data properties, set depth to Back, so it draws behind your model. Turn on opacity at fifty percent, and show it only in orthographic views, so it stays out of the way when you orbit.",
+ "Go to the back view with control and numpad one, and add the back image the same way, rotated to face backwards. Then return to the front.",
+ "Before modelling, measure. Take the Measure tool and drag from the ear tip to the toe. That's our height, H, about one point nine metres. Everything else is a fraction of H.",
+ "Measure the body too. The body is about half of H wide, and the head is just as wide. Write these numbers down; we'll check the model against them all the way through.",
+ "Finally, put both images in their own collection called References, and make it unselectable, so you can't move them by accident.",
+ "Save with command S, or control S on Windows.",
+ "That's the setup done. In part two we leave Blender for a moment, and cut the drawing into painted cards in GIMP."
+]

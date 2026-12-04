@@ -1,0 +1,11 @@
+[
+ "Before the Blender part of the cut shot, we make its cards in GIMP. Two kinds: the lecture note pages, and the app screens they turn into.",
+ "The note pages come straight from the lecture notes PDF. Open it in GIMP, and in the import dialog set the width to four ninety six and the height to seven oh two pixels, and import the pages as layers.",
+ "Each page becomes its own image: show just that page's layer and export it as a PNG, page one to page four, into the cut folder.",
+ "The app screens are crops of screenshots of the app. Open the live lecture screenshot, take the Rectangle Select tool, and drag around the professor panel. In the tool options, type the exact position and size. Then Image, Crop to Selection, and export it as live dot P N G.",
+ "The whiteboard from the live lecture screenshot: the same steps.",
+ "The chat answer.",
+ "The quiz question.",
+ "And the flashcard. That's all nine cut images, ready for Blender.",
+ "Next, the cut shot in its own Blender file."
+]

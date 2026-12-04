@@ -1,0 +1,19 @@
+.DS_Store
+.claude/
+*.blend1
+__pycache__/
+*.log
+# rendered output (videos, frames) - too large for git
+owl3d/out/*
+!owl3d/out/tutorial/
+owl3d/out/tutorial/*
+!owl3d/out/tutorial/series/
+owl3d/out/tutorial/series/*
+!owl3d/out/tutorial/series/professor_kws_thumbnail.png
+# render comparisons and test stills
+owl3d/r[0-9]*.png
+brag-output/*.mp4
+brag-output/work/*.wav
+brag-output/work/still_*.png
+brag-output/work/sheet_*.png
+assets/voice_tests/

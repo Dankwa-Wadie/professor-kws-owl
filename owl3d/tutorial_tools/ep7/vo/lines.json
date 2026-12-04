@@ -1,0 +1,16 @@
+[
+ "Welcome to the last part: the close-up shot that ends the video, the logo, and the render. Start from the rigged owl of part five again, and save it as part seven close. In the Scripting workspace, clear the old keys and make the shot two hundred seventy frames long.",
+ "Save it under its new name, clear the keys, and set the length.",
+ "The owl talks to camera: small hops, a gentle wave, one blink and lip sync. Same technique as before, new values.",
+ "The camera holds the wide shot until frame one sixty, then pushes in to a close-up of the face by frame two fifteen. It also turns straight on to the owl, so the close-up is centred.",
+ "The logo is one more image card. Import the K W S mark in front of the owl's face.",
+ "Its material is like the other cards, with one extra: a Value node called fade, multiplied with the image's alpha. With fade at zero, the logo is invisible; at one, it's fully there. Set the render method to Blended, so it can be partly transparent.",
+ "The ending script keys the fade from zero at frame two oh five to one at two twenty two. Then, at frame two twenty three, every owl part is switched off in the render, leaving only the logo.",
+ "Play the push-in through the camera.",
+ "At frame two thirty, only the logo is left. Check it in the rendered preview.",
+ "Now the render settings: nineteen twenty by ten eighty at thirty frames per second, PNG with alpha. EEVEE, because Shader to R G B only works there. A transparent film, so the owl can go over any background in the edit, the Standard view transform so the brand colours stay exact, and a dark grey world. Last, set every card's image texture to Clip, so the edge pixels don't wrap round and leave a thin line.",
+ "Press F twelve to render the current frame and check it.",
+ "Save with command S.",
+ "To render every frame, run Blender from the command line in the background, with dash b and dash a. The PNG frames keep their transparency, ready for your video editor.",
+ "That's the whole owl: a simple three D body, painted cards on top, a rig of empties, and three shots. Thanks for watching, and have fun making your own."
+]

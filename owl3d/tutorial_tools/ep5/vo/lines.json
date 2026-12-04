@@ -1,0 +1,19 @@
+[
+ "Welcome to part five. Our owl gets a rig and its animation. There are no bones: just a few empties. Open the file from part four.",
+ "Save it as part five, and frame the owl in the front view.",
+ "First, the root. Add an empty, plain axes, at the origin between the feet, and name it OWL underscore root. Moving, turning or scaling it moves the whole owl.",
+ "Select every owl part except the two wing cards, then the root last, and press control P, Object, Keep Transform.",
+ "The wings need two empties each. First the billboard: an empty at shoulder height, zero point nine five, with a Locked Track to the camera, minus Y, lock Z, like the cards. Duplicate it for the right side, and parent both to the root.",
+ "Then the shoulder joints, children of the billboards: one at minus zero point four six on X and minus zero point three three on Y, turned slightly to match the drawing, and one on the right. Because the parent always faces the camera, rotating a shoulder reads as a wave in the drawing's own plane, whatever the camera angle.",
+ "Parent each wing card to its shoulder.",
+ "Test it: rotate the left shoulder on Y, and the wing swings from the shoulder. Rotate it back.",
+ "The shot is one hundred seventy six frames at thirty frames per second. For the keys, we'll use small scripts in the Scripting workspace, so every value is exact and easy to change.",
+ "The wave: the left shoulder alternates between two angles every five frames, three swings a second. The right wing, holding the pencil, swings gently for the first two seconds. Paste the script, and run it with alt P.",
+ "The entrance: the root flies in from the side, lands at frame sixty two with a quick squash and stretch, then does small hops.",
+ "Blinks: the lids go from zero to one and back, two frames apart, at frames ninety two and one fifty. One blink every couple of seconds feels natural.",
+ "Lip sync: the open mouth card is shown while a word is spoken, and hidden between words. The frames come from the voice-over's word timings. Because hide is an on-off value, the mouth snaps open and shut, which suits a cartoon beak.",
+ "Back in Layout, look through the camera, and press space to play.",
+ "The owl flies in, lands, waves, blinks and talks. Once more.",
+ "Save with command S.",
+ "In the last part, we set up the close-up camera move and the logo, and render the final video."
+]
