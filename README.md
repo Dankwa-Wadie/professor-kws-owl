@@ -4,6 +4,8 @@ Source files for the Lecture with KWS demo video and the "Build this owl from sc
 
 ## Previews
 
+🎬 **Download the videos** (full 32-min course + teasers): [Releases → v1.0](https://github.com/Dankwa-Wadie/professor-kws-owl/releases/tag/v1.0)
+
 **Teaser (16:9)** for the full 32-minute, 8-part tutorial
 
 ![Teaser](docs/gifs/teaser.gif)
