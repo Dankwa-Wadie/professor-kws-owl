@@ -32,4 +32,5 @@ Rendered videos (`owl3d/out/`) are not in git; they're too large. Re-render the 
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+- **Code** (scripts, `.py`, `.sh`, `.js`, `.html`): MIT. See [LICENSE](LICENSE).
+- **Owl art, brand and media** (images, `.blend` files, audio, video, GIFs): all rights reserved. See [LICENSE-ASSETS.md](LICENSE-ASSETS.md). You're welcome to follow the tutorial with the practice files, but please don't reuse Professor KWS in your own projects.
