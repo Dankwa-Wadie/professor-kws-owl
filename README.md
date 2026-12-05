@@ -2,6 +2,11 @@
 
 Source files for the Lecture with KWS demo video and the "Build this owl from scratch" tutorial series (Blender + GIMP).
 
+## Watch on YouTube
+
+- ▶ **Full course** (32 min, one video): https://www.youtube.com/watch?v=wkA24SjljFc
+- 📺 **Tutorial playlist** (9 parts): https://www.youtube.com/playlist?list=PLSnfnQ3xCUqQ
+
 ## Previews
 
 🎬 **Download the videos** (full 32-min course + teasers): [Releases → v1.0](https://github.com/Dankwa-Wadie/professor-kws-owl/releases/tag/v1.0)
